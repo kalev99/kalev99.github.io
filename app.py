@@ -10,6 +10,7 @@ import pandas as pd
 from dash import Dash
 from config import Config
 from src.models.animal_shelter import AnimalShelter
+from src.models.animal_ranker import AnimalRanker
 from src.views.dashboard import create_layout
 from src.controllers.dashboard_controller import set_callbacks
 
@@ -30,11 +31,11 @@ shelter = AnimalShelter(
 record_cache = shelter.read({})
 df = pd.DataFrame.from_records(record_cache)
 if '_id' in df.columns:
-    df.drop(columns=['_id'],inplace=True)
+    df['_id'] = df['_id'].astype(str)
 
 # Initialize view and controller
 app.layout = create_layout(df)
-set_callbacks(app)
+set_callbacks(app, df)
 
 # START APP
 if __name__ == '__main__':
