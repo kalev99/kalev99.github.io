@@ -10,9 +10,9 @@ import pandas as pd
 from dash import Dash
 from config import Config
 from src.models.animal_shelter import AnimalShelter
-from src.models.animal_ranker import AnimalRanker
 from src.views.dashboard import create_layout
 from src.controllers.dashboard_controller import set_callbacks
+from src.data.utility import create_dataframe
 
 # Create Dash app
 app = Dash(__name__)
@@ -27,15 +27,15 @@ shelter = AnimalShelter(
     col = Config.MONGO_COL
 )
 
-# Get initial data from db
-record_cache = shelter.read({})
-df = pd.DataFrame.from_records(record_cache)
-if '_id' in df.columns:
-    df['_id'] = df['_id'].astype(str)
+# Layout refresh
+def serve_layout():
+    df = create_dataframe(shelter)
+    return create_layout(df)
 
-# Initialize view and controller
-app.layout = create_layout(df)
-set_callbacks(app, df)
+### App Initialization ###
+app.layout = serve_layout
+df = create_dataframe(shelter)
+set_callbacks(app, df, shelter)
 
 # START APP
 if __name__ == '__main__':
