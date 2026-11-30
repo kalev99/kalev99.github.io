@@ -16,6 +16,29 @@ MARKER_HEADER = 'Animal Shelter'
 MARKER_TEXT = 'Select an animal to view data.'
 DASHBOARD_TITLE = 'Grazioso Salvare Animal Shelter - Dashboard'
 DASHBOARD_AUTHOR = 'Author: Caleb Baldwin'
+REQUIRED_NOTE = 'Asterisks (*) indicate required fields.'
+MISSED_REQUIRED = 'You are missing required values. Please fill in all required fields.'
 
-# Values
+# Miscellaneous Values
 EARTH_RADIUS_IN_KM = 6371
+
+# Default Form Values
+DEFAULT_FORM_VALUES = {
+    '_id': "",
+    'rec_num': 0,
+    'animal_id': "",
+    'name': "",
+    'outcome_type': "",
+    'outcome_subtype': "",
+    'animal_type': "",
+    'sex_upon_outcome': "",
+    'age_upon_outcome': "",
+    'breed': "",
+    'color': "",
+    'monthyear': "",
+    'datetime': "",
+    'date_of_birth': "",
+    'location_lat': AUSTIN_COORDINATES[0],
+    'location_long': AUSTIN_COORDINATES[1],
+    'age_upon_outcome_in_weeks': 0
+}
