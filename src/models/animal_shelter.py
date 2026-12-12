@@ -29,7 +29,7 @@ class AnimalShelter(object):
         # Skip update if record is null or not an AnimalRecord
         if (not isinstance(record, AnimalRecord)) or (record is None):
             raise TypeError("Invalid record format")
-        #
+        
         # Converts record to dictionary
         doc = record.model_dump(by_alias=True, exclude_none=True)
         # Generate rec_num by finding greatest and adding 1
@@ -37,7 +37,7 @@ class AnimalShelter(object):
                                                 sort=[('rec_num', -1)], 
                                                 projection={'rec_num': 1, '_id': 0})
         doc['rec_num'] = greatest_rec['rec_num'] + 1
-        #
+        
         # Insert dictionary into database
         try:
             result = self.collection.insert_one(doc)
@@ -45,7 +45,7 @@ class AnimalShelter(object):
         except PyMongoError:
             return ""
 
-    def read(self, filters): ### FIXME: Could remove or expand filters
+    def read(self, filters):
         # Searches the database for records matching the filter
         # and returns a list.
         # Attempt to search if given non-null data
@@ -63,13 +63,13 @@ class AnimalShelter(object):
         # Skip update if record is null or not an AnimalRecord
         if (not isinstance(record, AnimalRecord)) or (record is None):
             raise TypeError("Invalid record format")
-        #
+        
         # Set filters to id
         filters = {'_id': ObjectId(record.id)}
-        #
+        
         # Set updates to new information
         updates = record.model_dump(by_alias=True, exclude={'id'}, exclude_none=True)
-        #
+        
         # Attempt update and return result
         try:
             result = self.collection.update_one(filters, {'$set': updates})

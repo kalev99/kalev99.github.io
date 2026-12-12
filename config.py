@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 # Load and set database variables
 load_dotenv()
 
+# Initialize environment variables for login
 class Config:
     MONGO_USER = os.getenv("MONGO_USER", "aacuser")
     MONGO_PASS = os.getenv("MONGO_PASS", "test_user")

@@ -46,6 +46,7 @@ def create_layout(df):
             'rowSelection': 'single',
             'domLayout': 'autoHeight'
         },
+        # Highlight a row when it is selected
         getRowStyle={
             'styleConditions': [
                 {
@@ -56,6 +57,7 @@ def create_layout(df):
         }
     )
 
+    # Form layout for adding or editing new records
     form = html.Form( 
         id='animal_form',
         children=[
@@ -83,11 +85,13 @@ def create_layout(df):
         ]
     )
 
+    # Creates layout
     return html.Div([
             ### Header ###
             html.Center(html.B(html.H1(defaults.DASHBOARD_TITLE))),
             html.Center(html.H2(defaults.DASHBOARD_AUTHOR)),
             html.Hr(),
+            ### Main Page ###
             html.Div([
                 ### Filters ###
                 html.Center(
@@ -167,7 +171,7 @@ def create_layout(df):
                 ),
             ], id='main_div'),
             html.Hr(),
-            ### Dialog Form (Hidden by default) ###
+            ### Form (Hidden by default) ###
             html.Div(
                 [form],
                 id='form_div', 
