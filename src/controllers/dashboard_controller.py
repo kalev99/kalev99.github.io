@@ -16,7 +16,8 @@ from src.models.animal_record import AnimalRecord
 
 # Set all callbacks for user interactions
 def set_callbacks(app, df, shelter):
-    # Updates geo-location chart for selected row
+    # On selecting a row in the table
+    # Updates geo-location map for selected row
     @app.callback(
         Output('map-id', 'children'),
         Input('animal_shelter_records', 'selectedRows'),
@@ -26,13 +27,13 @@ def set_callbacks(app, df, shelter):
     def update_map(selected_rows, view_data):
         # Verify data is valid; if not, use default
         if (view_data is None) or (selected_rows is None) or (len(selected_rows) != 1):
-            # Initialize variables to default
+            # Set marker location to Austin TX city center
             marker_loc = defaults.AUSTIN_COORDINATES
             dynamic_popup = [
                 html.H1(defaults.MARKER_HEADER),
                 html.P(defaults.MARKER_TEXT)
                 ]
-        else:
+        else: 
             # Get row data
             row = selected_rows[0]
             
@@ -56,20 +57,22 @@ def set_callbacks(app, df, shelter):
                     ])
         ]
 
-    # Enables input if filter is selected
+    # Filter Dropdown Callback
+    # Enables input for max number of files
     @app.callback(
         Output('max_record_filter', 'disabled'),
         Input('type_filter', 'value'),
         prevent_initial_call=True
     )
     def enable_filter(filter):
-        # If filter is selected, enable number of records input
+        # If a filter is selected, enable number of records input
         if filter != None:
             return False
         else:
             return True
 
-    # Enables search button if filter is selected
+    # Max Records Input Callback
+    # Enables search button if max num filter input received
     @app.callback(
         Output('search_button', 'disabled'),
         Input('max_record_filter', 'value'),
@@ -83,6 +86,7 @@ def set_callbacks(app, df, shelter):
         else:
             return True
 
+    # Search Button Callback
     # Update rowData in AgGrid with filter records
     @app.callback(
         Output('animal_shelter_records', 'rowData'),
@@ -101,6 +105,7 @@ def set_callbacks(app, df, shelter):
             return df.to_dict('records')
 
         # Determine which coordinates to use for calculations
+        # based on selected filter
         target_loc = []
         match filter:
             case 'Nearest to Austin Humane Society':
@@ -112,10 +117,11 @@ def set_callbacks(app, df, shelter):
             case _:
                 target_loc = defaults.AUSTIN_COORDINATES
 
-        # Animal Ranker returns a dataframe of the closest animals
+        # Returns a dataframe of the closest animals
         return AnimalRanker.find_closest_animals(df, target_loc[0], target_loc[1], max_num_records)
 
-    # Show new blank form
+    # Add Button Callback
+    # Shows new blank form when add record button is clicked
     @app.callback(
         Output('main_div', 'style'),
         Output('form_div', 'style'),
@@ -144,7 +150,7 @@ def set_callbacks(app, df, shelter):
         if (not n_clicks):
             raise PreventUpdate
 
-        # Set row to default values
+        # Set row to blank or default values
         row = defaults.DEFAULT_FORM_VALUES
         
         # Hide main screen and show form
@@ -154,7 +160,8 @@ def set_callbacks(app, df, shelter):
                 row['color'], row['monthyear'], row['datetime'], row['date_of_birth'],
                 row['location_lat'], row['location_long'], row['age_upon_outcome_in_weeks'])
 
-    # Show form based on current row data
+    # Edit Button Callback
+    # Collects data from the currently selected row and creates a form from it
     @app.callback(
         Output('main_div', 'style', allow_duplicate=True),
         Output('form_div', 'style', allow_duplicate=True),
@@ -196,6 +203,7 @@ def set_callbacks(app, df, shelter):
                 row['location_lat'], row['location_long'], row['age_upon_outcome_in_weeks'])
 
     # Delete Button Callback
+    # Removes the currently selected update from the dataframe and updates table
     @app.callback(
         Output('animal_shelter_records', 'rowData', allow_duplicate=True),
         Input('delete_record', 'n_clicks'),
@@ -206,9 +214,9 @@ def set_callbacks(app, df, shelter):
         # Skip update if any data is invalid
         if (not n_clicks) or (selected_rows is None) or (len(selected_rows) != 1):
             raise PreventUpdate
-        else:
-            # Get row data
-            row = selected_rows[0]
+        
+        # Get row data
+        row = selected_rows[0]
 
         # Delete the row from the database
         # If a row was deleted, reset viewdata
@@ -216,10 +224,13 @@ def set_callbacks(app, df, shelter):
             new_df = create_dataframe(shelter)
             return new_df.to_dict('records')
 
-        # Don't update if could not update
+        # Stop update if no match in shelter
+        # Should be impossible, prints alert if reached
+        print("Deleted record is not in the database!")
         raise PreventUpdate
 
     # Cancel Button Callback
+    # Returns to the main screen without submitting the form
     @app.callback(
         Output('main_div', 'style', allow_duplicate=True),
         Output('form_div', 'style', allow_duplicate=True),
@@ -231,10 +242,12 @@ def set_callbacks(app, df, shelter):
         # Skip update if not clicked
         if n_clicks is None:
             PreventUpdate
-        print('Canceled form submission')
+
+        # Shows main screen and hides form
         return {'display': 'block'}, {'display': 'none'}, {'display': 'none'}
 
     # Submit Button Callback
+    # Adds or updates record based on ID, then returns to main screen
     @app.callback(
         Output('main_div', 'style', allow_duplicate=True),
         Output('form_div', 'style', allow_duplicate=True),
@@ -292,21 +305,25 @@ def set_callbacks(app, df, shelter):
             age_upon_outcome_in_weeks=age_upon_outcome_in_weeks
         )
 
-        # If there is no idea, insert new record
+        # If there is no id, insert new record
         if (new_animal.id == ""):
             # Override id to ensure automatic generation
             new_animal.id = None
+
             # If insert fails, skip update
             if (shelter.create(new_animal) == ""):
                 PreventUpdate
-            # Otherwise, create updated dataframe and refresh
+
+            # Otherwise, create updated dataframe and return to main screen
             new_df = create_dataframe(shelter)
             return {'display': 'block'}, {'display': 'none'}, {'display': 'none'}, new_df.to_dict('records')
-        # Otherwise, attempt to update existing record
+        
+        # If id already exists, attempt to update existing record
         else:
             # If insert fails, skip update
             if (shelter.update(new_animal) == 0):
                 PreventUpdate
-            #Otherwise, create updated datafram and refresh
+
+            #Otherwise, create updated dataframe and return to main screen
             new_df = create_dataframe(shelter)
             return {'display': 'block'}, {'display': 'none'}, {'display': 'none'}, new_df.to_dict('records')
